@@ -10,10 +10,6 @@ from decimal import Decimal
 from typing import Any, Iterator
 from uuid import UUID, uuid4
 
-import psycopg2
-import psycopg2.extras
-import psycopg2.pool
-
 from backend.app.config import Settings, get_settings
 from backend.app.models import (
     DEFAULT_CATEGORIES,
@@ -422,11 +418,18 @@ class PostgresDatabase:
     """PostgreSQL database backend that sets `app.current_user_id` per transaction for RLS."""
 
     def __init__(self, dsn: str) -> None:
+        import psycopg2
+        import psycopg2.extras
+        import psycopg2.pool
+
+        self._psycopg2 = psycopg2
         self._pool = psycopg2.pool.ThreadedConnectionPool(minconn=1, maxconn=10, dsn=dsn)
         psycopg2.extras.register_uuid()
 
     @contextmanager
-    def _user_cursor(self, user_id: UUID) -> Iterator[psycopg2.extensions.cursor]:
+    def _user_cursor(self, user_id: UUID) -> Iterator[Any]:
+        import psycopg2.extras
+
         conn = self._pool.getconn()
         try:
             with conn:
@@ -511,7 +514,7 @@ class PostgresDatabase:
                     "RETURNING id, user_id, name, is_default, created_at",
                     (user_id, name),
                 )
-            except psycopg2.IntegrityError as exc:
+            except self._psycopg2.IntegrityError as exc:
                 raise ValueError("That category already exists.") from exc
             return CategoryOut(**dict(cur.fetchone()))
 
@@ -528,7 +531,7 @@ class PostgresDatabase:
                     "RETURNING id, user_id, name, is_default, created_at",
                     (name, category_id),
                 )
-            except psycopg2.IntegrityError as exc:
+            except self._psycopg2.IntegrityError as exc:
                 raise ValueError("That category already exists.") from exc
             updated = dict(cur.fetchone())
             cur.execute("UPDATE expenses SET category = %s WHERE category = %s", (name, old_name))
