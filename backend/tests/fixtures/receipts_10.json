@@ -1,0 +1,238 @@
+[
+  {
+    "name": "01_trader_joes_groceries",
+    "mime_type": "image/jpeg",
+    "gemini_response": {
+      "vendor": "Trader Joe's",
+      "purchase_date": "2026-03-02",
+      "currency": "USD",
+      "total_amount": 48.75,
+      "category": "Groceries",
+      "items": [
+        {"name": "Organic Bananas", "quantity": 2, "unit_price": 1.29, "line_total": 2.58},
+        {"name": "Sourdough Bread", "quantity": 1, "unit_price": 4.99, "line_total": 4.99}
+      ],
+      "low_confidence_fields": []
+    },
+    "expected": {
+      "vendor": "Trader Joe's",
+      "purchase_date": "2026-03-02",
+      "currency": "USD",
+      "total_amount": "48.75",
+      "category": "Groceries",
+      "items_count": 2
+    }
+  },
+  {
+    "name": "02_starbucks_coffee",
+    "mime_type": "image/png",
+    "gemini_response": {
+      "vendor": "Starbucks",
+      "purchase_date": "2026-03-04",
+      "currency": "USD",
+      "total_amount": 6.45,
+      "category": "Dining",
+      "items": [
+        {"name": "Grande Oat Latte", "quantity": 1, "unit_price": 6.45, "line_total": 6.45}
+      ],
+      "low_confidence_fields": []
+    },
+    "expected": {
+      "vendor": "Starbucks",
+      "purchase_date": "2026-03-04",
+      "currency": "USD",
+      "total_amount": "6.45",
+      "category": "Dining",
+      "items_count": 1
+    }
+  },
+  {
+    "name": "03_uber_trip",
+    "mime_type": "application/pdf",
+    "gemini_response": {
+      "vendor": "Uber",
+      "purchase_date": "2026-03-05",
+      "currency": "USD",
+      "total_amount": 23.40,
+      "category": "Transport",
+      "items": [
+        {"name": "UberX Ride", "quantity": 1, "unit_price": 23.40, "line_total": 23.40}
+      ],
+      "low_confidence_fields": []
+    },
+    "expected": {
+      "vendor": "Uber",
+      "purchase_date": "2026-03-05",
+      "currency": "USD",
+      "total_amount": "23.40",
+      "category": "Transport",
+      "items_count": 1
+    }
+  },
+  {
+    "name": "04_coned_electric_bill",
+    "mime_type": "application/pdf",
+    "gemini_response": {
+      "vendor": "Con Edison",
+      "purchase_date": "2026-03-08",
+      "currency": "USD",
+      "total_amount": 112.30,
+      "category": "Utilities",
+      "items": [
+        {"name": "Monthly Electric Service", "quantity": 1, "unit_price": 112.30, "line_total": 112.30}
+      ],
+      "low_confidence_fields": []
+    },
+    "expected": {
+      "vendor": "Con Edison",
+      "purchase_date": "2026-03-08",
+      "currency": "USD",
+      "total_amount": "112.30",
+      "category": "Utilities",
+      "items_count": 1
+    }
+  },
+  {
+    "name": "05_target_shopping",
+    "mime_type": "image/jpeg",
+    "gemini_response": {
+      "vendor": "Target",
+      "purchase_date": "2026-03-10",
+      "currency": "USD",
+      "total_amount": 64.98,
+      "category": "Shopping",
+      "items": [
+        {"name": "Desk Lamp", "quantity": 1, "unit_price": 34.99, "line_total": 34.99},
+        {"name": "Laundry Detergent", "quantity": 1, "unit_price": 29.99, "line_total": 29.99}
+      ],
+      "low_confidence_fields": []
+    },
+    "expected": {
+      "vendor": "Target",
+      "purchase_date": "2026-03-10",
+      "currency": "USD",
+      "total_amount": "64.98",
+      "category": "Shopping",
+      "items_count": 2
+    }
+  },
+  {
+    "name": "06_cvs_pharmacy",
+    "mime_type": "image/jpeg",
+    "gemini_response": {
+      "vendor": "CVS Pharmacy",
+      "purchase_date": "2026-03-12",
+      "currency": "USD",
+      "total_amount": 18.25,
+      "category": "Health",
+      "items": [
+        {"name": "Ibuprofen 200mg", "quantity": 1, "unit_price": 11.25, "line_total": 11.25},
+        {"name": "Bandages", "quantity": 1, "unit_price": 7.00, "line_total": 7.00}
+      ],
+      "low_confidence_fields": []
+    },
+    "expected": {
+      "vendor": "CVS Pharmacy",
+      "purchase_date": "2026-03-12",
+      "currency": "USD",
+      "total_amount": "18.25",
+      "category": "Health",
+      "items_count": 2
+    }
+  },
+  {
+    "name": "07_amc_theaters",
+    "mime_type": "image/png",
+    "gemini_response": {
+      "vendor": "AMC Theatres",
+      "purchase_date": "2026-03-14",
+      "currency": "USD",
+      "total_amount": 32.00,
+      "category": "Entertainment",
+      "items": [
+        {"name": "Adult Ticket", "quantity": 2, "unit_price": 16.00, "line_total": 32.00}
+      ],
+      "low_confidence_fields": []
+    },
+    "expected": {
+      "vendor": "AMC Theatres",
+      "purchase_date": "2026-03-14",
+      "currency": "USD",
+      "total_amount": "32.00",
+      "category": "Entertainment",
+      "items_count": 1
+    }
+  },
+  {
+    "name": "08_local_bakery_blurry_total",
+    "mime_type": "image/jpeg",
+    "gemini_response": {
+      "vendor": "Sunrise Bakery",
+      "purchase_date": "2026-03-18",
+      "currency": "USD",
+      "total_amount": 14.50,
+      "category": "Dining",
+      "items": [
+        {"name": "Croissant", "quantity": 2, "unit_price": 4.25, "line_total": 8.50},
+        {"name": "Espresso", "quantity": 2, "unit_price": 3.00, "line_total": 6.00}
+      ],
+      "low_confidence_fields": ["total_amount"]
+    },
+    "expected": {
+      "vendor": "Sunrise Bakery",
+      "purchase_date": "2026-03-18",
+      "currency": "USD",
+      "total_amount": "14.50",
+      "category": "Dining",
+      "items_count": 2
+    }
+  },
+  {
+    "name": "09_hardware_store_eur",
+    "mime_type": "image/jpeg",
+    "gemini_response": {
+      "vendor": "Bauhaus",
+      "purchase_date": "2026-03-20",
+      "currency": "EUR",
+      "total_amount": 27.80,
+      "category": "Other",
+      "items": [
+        {"name": "Wood Screws", "quantity": 1, "unit_price": 12.80, "line_total": 12.80},
+        {"name": "Paint Brush", "quantity": 1, "unit_price": 15.00, "line_total": 15.00}
+      ],
+      "low_confidence_fields": []
+    },
+    "expected": {
+      "vendor": "Bauhaus",
+      "purchase_date": "2026-03-20",
+      "currency": "EUR",
+      "total_amount": "27.80",
+      "category": "Other",
+      "items_count": 2
+    }
+  },
+  {
+    "name": "10_farmers_market_no_date",
+    "mime_type": "image/png",
+    "gemini_response": {
+      "vendor": "Green Valley Market",
+      "purchase_date": null,
+      "currency": "USD",
+      "total_amount": 19.00,
+      "category": "Groceries",
+      "items": [
+        {"name": "Honey Jar", "quantity": 1, "unit_price": 10.00, "line_total": 10.00},
+        {"name": "Apples", "quantity": 3, "unit_price": 3.00, "line_total": 9.00}
+      ],
+      "low_confidence_fields": []
+    },
+    "expected": {
+      "vendor": "Green Valley Market",
+      "purchase_date": "TODAY",
+      "currency": "USD",
+      "total_amount": "19.00",
+      "category": "Groceries",
+      "items_count": 2
+    }
+  }
+]

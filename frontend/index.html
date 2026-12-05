@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="description" content="Receipt Budget helps you track your spending by photographing receipts." />
+  <title>Receipt Budget</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Auth Gate (shown when signed out) -->
+  <div id="auth-view" class="auth-shell" hidden>
+    <div class="auth-card">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
+      </div>
+      <h1>Receipt Budget</h1>
+      <p class="subtitle">Track your spending just by taking a photo of your receipts.</p>
+
+      <form id="auth-form" class="stack-md" novalidate>
+        <div class="field">
+          <label for="auth-email">Username or email</label>
+          <input id="auth-email" type="text" autocomplete="username" required placeholder="admin" value="admin" />
+        </div>
+        <div class="field">
+          <label for="auth-password">Password</label>
+          <input id="auth-password" type="password" autocomplete="current-password" required minlength="6" placeholder="Admin@123" />
+        </div>
+        <p class="subtitle" style="margin: 0; font-size: 14px;">
+          Hint: Use username <strong>admin</strong> and password <strong>Admin@123</strong>
+        </p>
+        <p id="auth-error" class="inline-error" role="alert" hidden></p>
+        <button id="auth-submit-btn" type="submit" class="btn btn-primary btn-full">Sign in</button>
+      </form>
+
+      <button id="auth-toggle-btn" type="button" class="btn btn-text btn-full">
+        New here? Create an account
+      </button>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="app-shell" hidden>
+    <header class="top-bar">
+      <div class="top-bar-inner">
+        <span class="app-title">Receipt Budget</span>
+        <nav class="desktop-nav" aria-label="Main navigation">
+          <button class="nav-tab active" data-tab="home" type="button">Home</button>
+          <button class="nav-tab" data-tab="receipts" type="button">Receipts</button>
+          <button class="nav-tab" data-tab="ask" type="button">Ask</button>
+          <button class="nav-tab" data-tab="settings" type="button">Settings</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="main-content" id="main-content">
+      <div id="pull-indicator" class="pull-indicator" aria-hidden="true" hidden>
+        <div class="spinner" style="width:22px;height:22px;border-width:2.5px;"></div>
+        <span>Refreshing...</span>
+      </div>
+      <!-- HOME TAB -->
+      <section id="tab-home" class="tab-panel active" aria-labelledby="home-heading">
+        <div class="section-header">
+          <h1 id="home-heading">Your month</h1>
+          <label class="sr-only" for="month-picker">Choose month</label>
+          <input id="month-picker" type="month" class="month-input" />
+        </div>
+
+        <button id="add-receipt-btn" type="button" class="btn btn-primary btn-hero">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          <span>Add a receipt</span>
+        </button>
+
+        <article class="card summary-card" aria-live="polite">
+          <p id="monthly-total-sentence" class="display-sentence">You spent $0.00 this month.</p>
+          <div id="category-bars" class="category-bars"></div>
+          <div id="home-empty" class="empty-state" hidden>
+            <p>No receipts yet. Tap 'Add a receipt' to get started.</p>
+          </div>
+        </article>
+
+        <article class="card tip-card" aria-live="polite">
+          <div class="tip-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+          </div>
+          <div>
+            <p class="tip-label">Monthly tip</p>
+            <p id="monthly-tip-text" class="tip-body">Add your first receipt to see your spending breakdown.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>Last 6 months</h2>
+          <div id="trend-bars" class="trend-bars"></div>
+        </article>
+      </section>
+
+      <!-- RECEIPTS TAB -->
+      <section id="tab-receipts" class="tab-panel" aria-labelledby="receipts-heading" hidden>
+        <div class="section-header">
+          <h1 id="receipts-heading">Receipts</h1>
+          <label class="sr-only" for="category-filter">Filter by category</label>
+          <select id="category-filter" class="select-input">
+            <option value="">All categories</option>
+          </select>
+        </div>
+
+        <div id="receipts-list" class="receipt-list"></div>
+        <div id="receipts-empty" class="card empty-state" hidden>
+          <p>No receipts yet. Tap 'Add a receipt' to get started.</p>
+        </div>
+      </section>
+
+      <!-- ASK TAB -->
+      <section id="tab-ask" class="tab-panel" aria-labelledby="ask-heading" hidden>
+        <h1 id="ask-heading">Ask a question</h1>
+        <form id="ask-form" class="stack-sm">
+          <label class="sr-only" for="ask-input">Ask anything about your spending</label>
+          <input
+            id="ask-input"
+            type="text"
+            class="ask-input"
+            placeholder="Ask anything about your spending, like 'How much did I spend on coffee in May?'"
+          />
+          <button type="submit" class="btn btn-primary">Ask</button>
+        </form>
+        <div class="chip-row" aria-label="Sample questions">
+          <button type="button" class="chip" data-question="How much did I spend on groceries this month?">How much on groceries?</button>
+          <button type="button" class="chip" data-question="How much did I spend on Uber in March?">Uber in March?</button>
+          <button type="button" class="chip" data-question="What was my biggest expense this month?">Biggest expense?</button>
+        </div>
+        <div id="ask-answer" class="card" hidden>
+          <p id="ask-answer-text"></p>
+          <div id="ask-matches" class="receipt-list"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS TAB -->
+      <section id="tab-settings" class="tab-panel" aria-labelledby="settings-heading" hidden>
+        <h1 id="settings-heading">Settings</h1>
+
+        <article class="card stack-md">
+          <h2>Preferences</h2>
+          <div class="field">
+            <label for="setting-currency">Currency</label>
+            <select id="setting-currency">
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="CAD">CAD ($)</option>
+              <option value="AUD">AUD ($)</option>
+              <option value="INR">INR (₹)</option>
+            </select>
+          </div>
+          <label class="toggle-row">
+            <input id="setting-keep-image" type="checkbox" />
+            <span>Keep my receipt photos after reading them</span>
+          </label>
+          <button id="save-settings-btn" type="button" class="btn btn-secondary">Save preferences</button>
+        </article>
+
+        <article class="card stack-md">
+          <h2>Your data</h2>
+          <button id="export-csv-btn" type="button" class="btn btn-secondary">Download all expenses (CSV)</button>
+          <button id="privacy-link-btn" type="button" class="btn btn-text">How we protect your privacy</button>
+          <button id="signout-btn" type="button" class="btn btn-secondary">Sign out</button>
+          <button id="delete-account-btn" type="button" class="btn btn-danger">Delete my account</button>
+        </article>
+      </section>
+
+      <!-- UPLOAD & REVIEW FLOW -->
+      <section id="flow-upload" class="tab-panel" aria-labelledby="upload-heading" hidden>
+        <h1 id="upload-heading">Add a receipt</h1>
+
+        <div class="steps-bar" aria-label="Upload progress">
+          <div class="step active" data-step="1"><span>1. Take a photo</span></div>
+          <div class="step" data-step="2"><span>2. Check the details</span></div>
+          <div class="step" data-step="3"><span>3. Save</span></div>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="upload-progress-fill" class="progress-fill" style="width: 33%"></div>
+        </div>
+
+        <!-- Step 1 -->
+        <div id="upload-step-1" class="card stack-md">
+          <p>Take a clear photo of your receipt, or choose a photo or PDF from your device.</p>
+          <input id="receipt-file-input" type="file" accept="image/jpeg,image/png,application/pdf" capture="environment" class="sr-only" />
+          <button id="choose-photo-btn" type="button" class="btn btn-primary btn-full">
+            Take or choose a photo
+          </button>
+          <button id="manual-entry-btn" type="button" class="btn btn-secondary btn-full">
+            Type the details in yourself
+          </button>
+          <button id="cancel-upload-btn" type="button" class="btn btn-text btn-full">Cancel</button>
+        </div>
+
+        <!-- Processing -->
+        <div id="upload-processing" class="card processing-card" hidden aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <p class="processing-title">Reading your receipt... this takes about 10 seconds</p>
+        </div>
+
+        <!-- Step 2 & 3: Review -->
+        <div id="upload-review" class="review-layout" hidden>
+          <div id="review-image-wrap" class="card review-image-card" hidden>
+            <img id="review-image-preview" alt="Uploaded receipt photo" />
+          </div>
+
+          <form id="review-form" class="card stack-md">
+            <p id="review-error-banner" class="banner-warning" role="alert" hidden></p>
+            <p id="review-duplicate-banner" class="banner-warning" role="alert" hidden>
+              Heads up: you already saved a receipt from this shop on this date for the same amount.
+            </p>
+
+            <div class="field" id="field-vendor">
+              <label for="rev-vendor">Shop name</label>
+              <input id="rev-vendor" type="text" required />
+              <span class="field-note" hidden>Please check this. We weren't sure.</span>
+            </div>
+
+            <div class="field" id="field-purchase_date">
+              <label for="rev-date">Date</label>
+              <input id="rev-date" type="date" required />
+              <span class="field-note" hidden>Please check this. We weren't sure.</span>
+            </div>
+
+            <div class="field" id="field-total_amount">
+              <label for="rev-total">Total paid</label>
+              <input id="rev-total" type="number" step="0.01" min="0" required />
+              <span class="field-note" hidden>Please check this. We weren't sure.</span>
+            </div>
+
+            <div class="field" id="field-category">
+              <label for="rev-category">Category</label>
+              <select id="rev-category" required></select>
+              <span class="field-note" hidden>Please check this. We weren't sure.</span>
+            </div>
+
+            <div class="review-actions">
+              <button type="submit" class="btn btn-primary">Save</button>
+              <button id="review-cancel-btn" type="button" class="btn btn-secondary">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Tab Bar -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-tab active" data-tab="home" type="button" aria-label="Home">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-tab" data-tab="receipts" type="button" aria-label="Receipts">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
+        <span>Receipts</span>
+      </button>
+      <button class="nav-tab" data-tab="ask" type="button" aria-label="Ask">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Ask</span>
+      </button>
+      <button class="nav-tab" data-tab="settings" type="button" aria-label="Settings">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Edit Expense Bottom Sheet -->
+  <div id="edit-sheet-backdrop" class="sheet-backdrop" hidden>
+    <div id="edit-sheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="edit-sheet-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <h2 id="edit-sheet-title">Edit receipt</h2>
+      <form id="edit-sheet-form" class="stack-md">
+        <div class="field">
+          <label for="edit-vendor">Shop name</label>
+          <input id="edit-vendor" type="text" required />
+        </div>
+        <div class="field">
+          <label for="edit-total">Total paid</label>
+          <input id="edit-total" type="number" step="0.01" min="0" required />
+        </div>
+        <div class="field">
+          <label for="edit-category">Category</label>
+          <select id="edit-category" required></select>
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">Save</button>
+          <button id="edit-sheet-cancel" type="button" class="btn btn-secondary">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+    <div class="modal-card">
+      <h2 id="confirm-title">Are you sure? This can't be undone.</h2>
+      <p id="confirm-body" class="subtitle"></p>
+      <div class="modal-actions">
+        <button id="confirm-yes-btn" type="button" class="btn btn-danger">Yes, delete</button>
+        <button id="confirm-no-btn" type="button" class="btn btn-secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

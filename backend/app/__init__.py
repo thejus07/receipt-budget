@@ -1,0 +1,1 @@
+"""Receipt Budget backend package."""
