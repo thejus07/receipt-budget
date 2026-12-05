@@ -6,12 +6,17 @@ import os
 from functools import lru_cache
 from pathlib import Path
 
-from dotenv import load_dotenv
 from pydantic import BaseModel, Field
+
+try:
+    from dotenv import load_dotenv
+except ImportError:  # pragma: no cover
+    load_dotenv = None  # type: ignore[assignment]
 
 # Load .env from project root if it exists (never overrides real env vars)
 _ROOT_DIR = Path(__file__).resolve().parents[2]
-load_dotenv(_ROOT_DIR / ".env", override=False)
+if load_dotenv is not None:
+    load_dotenv(_ROOT_DIR / ".env", override=False)
 
 
 class Settings(BaseModel):
